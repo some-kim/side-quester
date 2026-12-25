@@ -9,7 +9,7 @@ import {T} from '../../ui';
 const FEATURES=[
   {title:'Challenges',items:['Private groups with an invite code','Password reset with a code sent by email','Your own dates, rules and prizes','Majority vote to change dates, rules or prizes','Five formats: most earned, first to $1,000, five income streams, 90-day business, most consistent']},
   {title:'Earnings',items:['Log money earned outside your 9–5','Upload a receipt or screenshot and check the details it fills in','Open receipts your group shares','Charts of your earnings by week and in total','Income breakdown by category']},
-  {title:'Competition',items:['Podium with blocks that grow as people earn','Graph of the race over time','See how you compare with your closest rival','Alerts when your rank changes while the app is open','Milestones and achievements on your profile','Two themes to switch between: Podium and Classic','Best month each quarter']},
+  {title:'Competition',items:['Podium with blocks that grow as people earn','Graph of the race over time','See how you compare with your closest rival','Alerts when your rank changes while the app is open','Milestones and achievements on your profile','Two themes to switch between: Podium and Classic','Add to your phone’s home screen and open it like an app','Best month each quarter']},
   {title:'Community',items:['Biweekly check-ins that show who is pending','Quarterly votes, like most creative side hustle','Activity feed with comments']},
 ];
 const GOALS=[
