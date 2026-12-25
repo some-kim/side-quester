@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readReceiptText as read} from '../receipt.ts';
+const today='2027-03-10';
+test('Payment screenshot fills amount, date and note',()=>assert.deepEqual(read("Jordan paid you\n+ $1,250.00\nFor logo design\nMar 8, 2027 at 3:15 PM\nBalance $3,900.12",today),{amount:'1250.00',date:'2027-03-08',title:'logo design'}));
+test('Total beats subtotal, tax and tip',()=>assert.equal(read('Subtotal $90.00\nTax $8.00\nTip $20.00\nTotal $118.00',today).amount,'118.00'));
+test('A label above the number counts',()=>assert.equal(read('Available balance\n$900.00\nAmount received\n$45.50',today).amount,'45.50'));
+test('Dates, times and phone numbers are not amounts',()=>assert.equal(read('03/08/2027 3:15\n617-555-0100\nOrder 48213',today).amount,undefined));
+test('A date without a year uses the most recent one',()=>{assert.equal(read('Dec 28',today).date,'2026-12-28');assert.equal(read('8 March',today).date,'2027-03-08');});
+test('Numeric, relative, impossible and future dates',()=>{assert.equal(read('03/08/27',today).date,'2027-03-08');assert.equal(read('Yesterday',today).date,'2027-03-09');assert.equal(read('02/30/2027',today).date,undefined);assert.equal(read('Mar 30, 2027',today).date,undefined);});
+test('Unreadable text suggests nothing',()=>assert.deepEqual(read('~~ ||',today),{amount:undefined,date:undefined,title:undefined}));
+test('Words that start like a month are not dates',()=>{assert.equal(read('CRAFT MARKET\n\n12/22/2026 14:05\nTotal $80.22',today).date,'2026-12-22');assert.equal(read('Market 12\nDecor 5\n9 Mayfair',today).date,undefined);});
