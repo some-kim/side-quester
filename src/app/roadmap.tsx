@@ -6,13 +6,13 @@ import {router} from 'expo-router';
 // Edit these lists as things ship. This page is public, so keep group details out of it.
 const FEATURES=[
   {title:'Challenges',items:['Private groups with an invite code','Your own dates, rules and prizes','Majority vote to change dates, rules or prizes','Five formats: most earned, first to $1,000, five income streams, 90-day business, most consistent']},
-  {title:'Earnings',items:['Log money earned outside your 9–5','Upload a receipt or screenshot and check the details it fills in','Receipts stay private to you','Charts of your earnings by week and in total','Income breakdown by category']},
+  {title:'Earnings',items:['Log money earned outside your 9–5','Upload a receipt or screenshot and check the details it fills in','Open receipts your group shares','Charts of your earnings by week and in total','Income breakdown by category']},
   {title:'Competition',items:['Live leaderboard','Alerts when your rank changes while the app is open','Milestones and achievements on your profile','Best month each quarter']},
   {title:'Community',items:['Biweekly check-ins that show who is pending','Quarterly votes, like most creative side hustle','Activity feed with comments']},
 ];
 const GOALS=[
   {title:'Website',icon:'globe-outline' as const,groups:[
-    {when:'Next',items:['Email reminders before each check-in is due','Password reset by email','Share proof with your group when someone asks','Alerts for rank changes you missed while away']},
+    {when:'Next',items:['Email reminders before each check-in is due','Password reset by email','Alerts for rank changes you missed while away']},
     {when:'Later',items:['Turn $100 into $1,000','Team vs. team','Highest percentage growth','Other currencies, like yen or euros','End-of-year recap for the reveal party','Delete your account and data']},
   ]},
   {title:'iPhone app',icon:'phone-portrait-outline' as const,groups:[

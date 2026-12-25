@@ -1,6 +1,6 @@
 export type Member = { user_id: string; display_name: string };
 export type Challenge = { id: string; name: string; starts_on: string; ends_on: string; invite_code: string; owner_id: string; format?: string; rules_text?: string | null; prize_text?: string | null };
-export type Entry = { id: string; challenge_id: string; user_id: string; title: string; category: string; earned_on: string; gross_cents: number; expense_cents: number; proof_kept: boolean; proof_uploaded?: boolean; created_at?: string };
+export type Entry = { id: string; challenge_id: string; user_id: string; title: string; category: string; earned_on: string; gross_cents: number; expense_cents: number; proof_kept: boolean; proof_uploaded?: boolean; proof_shared?: boolean; created_at?: string };
 export type CheckIn = { challenge_id: string; user_id: string; period: number };
 export const CATEGORIES = ['Freelance', 'Reselling', 'Tutoring', 'Creatives', 'Gig work', 'Business', 'Investment profit', 'Other'];
 export const RULES = [
