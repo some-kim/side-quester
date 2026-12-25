@@ -1,16 +1,10 @@
 // The numbers behind the Race screen: who is ahead, who moved, and the graph.
-import {daysBetween,earned,money} from './challenge';
-import type {Challenge,CheckIn,Entry,Member} from './challenge';
+import {addDays,daysBetween,earned,money} from '../shared/challenge';
+import type {Challenge,CheckIn,Entry,Member} from '../shared/challenge';
 import {formatInfo,positiveStreams,standings} from './social';
 export type Ranked=ReturnType<typeof standings>[number];
-export const addDays=(day:string,n:number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 export const possessive=(name:string)=>name+'’s';
 export const isMoneyRace=(format?:string)=>['income','business90'].includes(formatInfo(format).id);
-
-// Up to `limit` people, always including you.
-export function onStage(ranks:Ranked[],me:string,limit=5){const top=ranks.slice(0,limit);if(top.some(r=>r.user_id===me)||!ranks.some(r=>r.user_id===me))return top;return [...top.slice(0,limit-1),ranks.find(r=>r.user_id===me)!];}
-// First place in the middle: 4th, 2nd, 1st, 3rd, 5th.
-export function podiumOrder<X>(list:X[]){const out:X[]=[];list.forEach((x,i)=>i%2?out.unshift(x):out.push(x));return out;}
 
 // Places gained (+) or lost (-) over the last four weeks.
 export function movement(members:Member[],entries:Entry[],checks:CheckIn[],challenge:Challenge,now:string){

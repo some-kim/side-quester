@@ -1,8 +1,8 @@
 import {Stack} from 'expo-router';
 import {useFonts} from 'expo-font';
 import {View} from 'react-native';
-import {C} from '../../theme';
-import {FONTS} from '../../ui';
+import {C} from '../../shared/theme';
+import {FONTS} from '../../shared/ui';
 export default function Layout(){
   const [loaded,failed]=useFonts(FONTS);
   // If the font can't load, carry on with the device's own font.

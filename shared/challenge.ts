@@ -1,5 +1,5 @@
 export type Member = { user_id: string; display_name: string };
-export type Challenge = { id: string; name: string; starts_on: string; ends_on: string; invite_code: string; owner_id: string; format?: string; rules_text?: string | null; prize_text?: string | null };
+export type Challenge = { id: string; name: string; starts_on: string; ends_on: string; invite_code: string; owner_id: string; format?: string; rules_text?: string | null; prize_text?: string | null; step_target?: number | null; core_goal?: number | null };
 export type Entry = { id: string; challenge_id: string; user_id: string; title: string; category: string; earned_on: string; gross_cents: number; expense_cents: number; proof_kept: boolean; proof_uploaded?: boolean; proof_shared?: boolean; created_at?: string };
 export type CheckIn = { challenge_id: string; user_id: string; period: number };
 export const CATEGORIES = ['Freelance', 'Reselling', 'Tutoring', 'Creatives', 'Gig work', 'Business', 'Investment profit', 'Other'];
@@ -47,3 +47,8 @@ export const validDate=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinit
 export const rankMembers=(members:Member[],entries:Entry[])=>{const sorted=members.map(m=>({...m,total:entries.filter(e=>e.user_id===m.user_id).reduce((x,e)=>x+earned(e),0)})).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name));return sorted.map((m)=>({...m,rank:sorted.findIndex(x=>x.total===m.total)+1}));};
 export type Proposal={id:string;challenge_id:string;proposer_id:string;starts_on:string;ends_on:string;rules_text:string|null;prize_text:string|null;status:'open'|'approved'|'rejected'|'withdrawn';created_at:string;proposal_votes:{voter_id:string;approve:boolean}[]};
 export const votesNeeded=(members:number)=>Math.floor(members/2)+1;
+export const addDays=(day:string,n:number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+// Up to `limit` people, always including you.
+export function onStage<R extends {user_id:string}>(ranks:R[],me:string,limit=5):R[]{const top=ranks.slice(0,limit);if(top.some(r=>r.user_id===me)||!ranks.some(r=>r.user_id===me))return top;return [...top.slice(0,limit-1),ranks.find(r=>r.user_id===me)!];}
+// First place in the middle: 4th, 2nd, 1st, 3rd, 5th.
+export function podiumOrder<X>(list:X[]){const out:X[]=[];list.forEach((x,i)=>i%2?out.unshift(x):out.push(x));return out;}

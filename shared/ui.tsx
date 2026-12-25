@@ -2,7 +2,7 @@ import React from 'react';
 import {Pressable,StyleSheet,Text,TextProps,TextStyle,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {C} from './theme';
-export const FONTS={'SideQuest-Regular':require('./assets/fonts/SideQuest-Regular.ttf'),'SideQuest-Bold':require('./assets/fonts/SideQuest-Bold.ttf'),'SideQuest-ExtraBold':require('./assets/fonts/SideQuest-ExtraBold.ttf'),'SideQuest-Display':require('./assets/fonts/SideQuest-Display.ttf')};
+export const FONTS={'SideQuest-Regular':require('../assets/fonts/SideQuest-Regular.ttf'),'SideQuest-Bold':require('../assets/fonts/SideQuest-Bold.ttf'),'SideQuest-ExtraBold':require('../assets/fonts/SideQuest-ExtraBold.ttf'),'SideQuest-Display':require('../assets/fonts/SideQuest-Display.ttf')};
 export type Icon=React.ComponentProps<typeof Ionicons>['name'];
 export function I({name,size=20,color=C.ink}:{name:Icon;size?:number;color?:string}){return <Ionicons name={name} size={size} color={color}/>;}
 // Podium uses the SideQuest font and Classic uses the device's own.

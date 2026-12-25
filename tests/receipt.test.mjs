@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readReceiptText as read} from '../receipt.ts';
+import {readReceiptText as read} from '../money/receipt.ts';
 const today='2027-03-10';
 test('Payment screenshot fills amount, date and note',()=>assert.deepEqual(read("Jordan paid you\n+ $1,250.00\nFor logo design\nMar 8, 2027 at 3:15 PM\nBalance $3,900.12",today),{amount:'1250.00',date:'2027-03-08',title:'logo design'}));
 test('Total beats subtotal, tax and tip',()=>assert.equal(read('Subtotal $90.00\nTax $8.00\nTip $20.00\nTotal $118.00',today).amount,'118.00'));

@@ -1,5 +1,5 @@
-import {Challenge, Member, Entry, CheckIn, earned, money, daysBetween, displayDate} from './challenge';
-export type CompetitionFormat='income'|'first1000'|'streams'|'business90'|'consistent'|'seed100'|'teams'|'growth';
+import {Challenge, Member, Entry, CheckIn, earned, money, daysBetween, displayDate} from '../shared/challenge';
+export type CompetitionFormat='income'|'first1000'|'streams'|'business90'|'consistent'|'fitness'|'seed100'|'teams'|'growth';
 export type Format = {id:CompetitionFormat; title:string; detail:string; icon:string; ready:boolean};
 export const FORMATS:Format[]=[
  {id:'income',title:'Annual money race',detail:'Earn the most side income during the challenge.',icon:'trophy-outline',ready:true},
@@ -7,6 +7,7 @@ export const FORMATS:Format[]=[
  {id:'streams',title:'Five income streams',detail:'Count the different categories you earn from.',icon:'layers-outline',ready:true},
  {id:'business90',title:'90-day business sprint',detail:'Most earned from Business-category entries over 90 days.',icon:'rocket-outline',ready:true},
  {id:'consistent',title:'Most consistent earner',detail:'Score by completed biweekly check-ins.',icon:'calendar-outline',ready:true},
+ {id:'fitness',title:'Steps + Core',detail:'A fitness challenge scored on daily steps and core days.',icon:'footsteps-outline',ready:true},
  {id:'seed100',title:'Turn $100 into $1,000',detail:'Requires a separate starting-capital ledger and budget rules.',icon:'wallet-outline',ready:false},
  {id:'teams',title:'Team vs. team',detail:'Requires team assignment and a choice of total or per-person scoring.',icon:'people-outline',ready:false},
  {id:'growth',title:'Highest percentage growth',detail:'Requires an agreed baseline and rules for zero-dollar starts.',icon:'trending-up-outline',ready:false},

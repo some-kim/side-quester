@@ -1,7 +1,5 @@
-const test=require('node:test'),assert=require('node:assert/strict'),ts=require('typescript'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const d=fs.mkdtempSync(path.join(os.tmpdir(),'sidequest-race-'));
-for(const name of ['challenge','social','race','colors'])fs.writeFileSync(path.join(d,name+'.js'),ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',name+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
-const load=n=>require(path.join(d,n+'.js')),{DEMO_ENTRIES:E,DEMO_CHALLENGE:G,DEMO_MEMBERS:M,DEMO_CHECKINS:K,DEMO_DATE:now}=load('challenge'),{standings}=load('social'),R=load('race'),{PODIUM,CLASSIC}=load('colors');
+const test=require('node:test'),assert=require('node:assert/strict'),load=require('./load.cjs');
+const {DEMO_ENTRIES:E,DEMO_CHALLENGE:G,DEMO_MEMBERS:M,DEMO_CHECKINS:K,DEMO_DATE:now}=load('shared/challenge'),{standings}=load('money/social'),R={...load('money/race'),...load('shared/challenge')},{PODIUM,CLASSIC}=load('shared/colors');
 const ranks=standings(M,E,K,'income'),head=(r,me='me',c=G,day=now)=>R.headline(r,me,c,day);
 test('First place stands in the middle',()=>{assert.deepEqual(R.podiumOrder([1,2,3,4,5]),[4,2,1,3,5]);assert.deepEqual(R.podiumOrder([1,2]),[2,1]);});
 test('You are always on the podium',()=>{const many=[...Array(8)].map((_,i)=>({user_id:'p'+i,rank:i+1}));assert.deepEqual(R.onStage(many,'p7').map(p=>p.user_id),['p0','p1','p2','p3','p7']);assert.equal(R.onStage(many,'p1').length,5);});

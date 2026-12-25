@@ -1,4 +1,4 @@
--- Run once, after schema.sql. Emails members who have not checked in: two days
+-- Run once, after schema.sql and social.sql. Emails money challenge members who have not checked in: two days
 -- before each 14-day period closes, and again on its last day.
 -- Uses Brevo. Save the key and sender in Supabase Vault first (see README);
 -- never paste them into this file.
@@ -46,7 +46,7 @@ begin
   with open_periods as (
    select c.id,c.name,(p_today-c.starts_on)/14+1 as period,
     least(c.starts_on+((p_today-c.starts_on)/14+1)*14-1,c.ends_on) as due_on
-   from public.challenges c where p_today between c.starts_on and c.ends_on
+   from public.challenges c where p_today between c.starts_on and c.ends_on and c.format<>'fitness'
   )
   select o.*,m.user_id,m.display_name,u.email,o.due_on-p_today as days_left,
    (select count(*) from public.memberships x where x.challenge_id=o.id) as members,

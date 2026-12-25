@@ -2,12 +2,13 @@ import {ScrollView,StyleSheet,useWindowDimensions,View,Pressable} from 'react-na
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
-import {C,themed,useTheme} from '../../theme';
-import {T} from '../../ui';
+import {C,themed,useTheme} from '../../shared/theme';
+import {T} from '../../shared/ui';
 
 // Edit these lists as things ship. This page is public, so keep group details out of it.
 const FEATURES=[
   {title:'Challenges',items:['Private groups with an invite code','Password reset with a code sent by email','Your own dates, rules and prizes','Majority vote to change dates, rules or prizes','Five formats: most earned, first to $1,000, five income streams, 90-day business, most consistent']},
+  {title:'Fitness',items:['Steps + Core challenge with your own step target and core goal','Log steps and core each day, and fill in days you missed','Scores that count steps and core equally','A calendar of your month','Awards for steps, core days and planks','Kept separate from your money challenge']},
   {title:'Earnings',items:['Log money earned outside your 9–5','Upload a receipt or screenshot and check the details it fills in','Open receipts your group shares','Charts of your earnings by week and in total','Income breakdown by category']},
   {title:'Competition',items:['Podium with blocks that grow as people earn','Graph of the race over time','See how you compare with your closest rival','Alerts when your rank changes while the app is open','Milestones and achievements on your profile','Two themes to switch between: Podium and Classic','Add to your phone’s home screen and open it like an app','Best month each quarter']},
   {title:'Community',items:['Biweekly check-ins that show who is pending','Quarterly votes, like most creative side hustle','Activity feed with comments']},
@@ -19,7 +20,7 @@ const GOALS=[
   ]},
   {title:'iPhone app',icon:'phone-portrait-outline' as const,groups:[
     {when:'Next',items:['Test the app on real iPhones','Private beta through TestFlight','Same account and groups as the website']},
-    {when:'Later',items:['Push notifications when someone passes you','Push reminders for check-ins','Snap a receipt and have it filled in for you','Home Screen widget with your rank','App Store launch']},
+    {when:'Later',items:['Push notifications when someone passes you','Push reminders for check-ins','Read your steps from Apple Health','Snap a receipt and have it filled in for you','Home Screen widget with your rank','App Store launch']},
   ]},
 ];
 export default function Roadmap(){

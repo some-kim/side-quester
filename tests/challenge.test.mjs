@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEMO_CHALLENGE,earned,votesNeeded,periodFor,validDate,rankMembers,DEMO_MEMBERS,DEMO_ENTRIES} from '../challenge.ts';
+import {DEMO_CHALLENGE,earned,votesNeeded,periodFor,validDate,rankMembers,DEMO_MEMBERS,DEMO_ENTRIES} from '../shared/challenge.ts';
 test('Only the amount earned counts',()=>{assert.equal(earned({gross_cents:10000,expense_cents:0}),10000);});
 test('A change needs more than half of the group',()=>{assert.deepEqual([1,2,3,4,5,6].map(votesNeeded),[1,2,2,3,3,4]);});
 test('Date validity checks real dates',()=>{assert.equal(validDate('2027-02-29'),false);assert.equal(validDate('2027-02-28'),true);assert.equal(validDate('2027-13-01'),false);});
