@@ -1,0 +1,18 @@
+import 'react-native-url-polyfill/auto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, Session } from '@supabase/supabase-js';
+import type { Challenge, Member, Entry, CheckIn } from './challenge';
+import type { Comment, Vote } from './social';
+const url=process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key=process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+export const db=url&&key?createClient(url,key,{auth:{storage:AsyncStorage,autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}}):null;
+export type {Session};
+export async function groups():Promise<Challenge[]> {
+ const {data,error}=await db!.from('challenges').select('*').order('starts_on',{ascending:false});
+ if(error)throw error;return data as Challenge[];
+}
+export async function groupData(id:string):Promise<{members:Member[],entries:Entry[],checkins:CheckIn[],comments:Comment[],votes:Vote[]}>{
+ const [m,e,c,comments,votes]=await Promise.all([db!.from('memberships').select('user_id,display_name').eq('challenge_id',id),db!.from('entries').select('*').eq('challenge_id',id).order('earned_on',{ascending:false}),db!.from('checkins').select('challenge_id,user_id,period').eq('challenge_id',id),db!.from('entry_comments').select('*').eq('challenge_id',id).order('created_at'),db!.from('award_votes').select('*').eq('challenge_id',id)]);
+ for(const x of [m,e,c,comments,votes])if(x.error)throw x.error;
+ return {members:m.data as Member[],entries:e.data as Entry[],checkins:c.data as CheckIn[],comments:comments.data as Comment[],votes:votes.data as Vote[]};
+}
