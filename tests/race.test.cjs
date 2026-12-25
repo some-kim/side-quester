@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert/strict'),ts=require('typescript'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const d=fs.mkdtempSync(path.join(os.tmpdir(),'sidequest-race-'));
+for(const name of ['challenge','social','race','colors'])fs.writeFileSync(path.join(d,name+'.js'),ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',name+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+const load=n=>require(path.join(d,n+'.js')),{DEMO_ENTRIES:E,DEMO_CHALLENGE:G,DEMO_MEMBERS:M,DEMO_CHECKINS:K,DEMO_DATE:now}=load('challenge'),{standings}=load('social'),R=load('race'),{PODIUM,CLASSIC}=load('colors');
+const ranks=standings(M,E,K,'income'),head=(r,me='me',c=G,day=now)=>R.headline(r,me,c,day);
+test('First place stands in the middle',()=>{assert.deepEqual(R.podiumOrder([1,2,3,4,5]),[4,2,1,3,5]);assert.deepEqual(R.podiumOrder([1,2]),[2,1]);});
+test('You are always on the podium',()=>{const many=[...Array(8)].map((_,i)=>({user_id:'p'+i,rank:i+1}));assert.deepEqual(R.onStage(many,'p7').map(p=>p.user_id),['p0','p1','p2','p3','p7']);assert.equal(R.onStage(many,'p1').length,5);});
+test('Headline says who leads and by how much',()=>{assert.equal(head(ranks),'Jordan’s ahead by $1,250');assert.equal(head(ranks,'j'),'You’re ahead by $1,250');});
+test('Headline before, after, tied and empty',()=>{assert.equal(head(ranks,'me',G,'2026-12-30'),'The race starts soon');assert.equal(head(ranks,'me',G,'2028-01-02'),'Jordan won');assert.equal(head(standings(M,[],K,'income')),'Nobody’s on the board yet');const tie=standings(M,[E[0],{...E[0],id:'x',user_id:'j'}],K,'income');assert.equal(head(tie),'You’re tied for first');});
+test('Movement compares with four weeks ago',()=>{const m=R.movement(M,E,K,G,now);assert.equal(m.me,1);assert.equal(m.a,2);assert.equal(m.m,-2);assert.deepEqual(R.movement(M,E,K,G,'2027-01-20'),{});});
+test('Graph lines end at each total',()=>{const l=R.raceLines(['me'],E,G.starts_on)[0];assert.equal(l.total,185000);assert.equal(l.points.at(-1).total,185000);assert.equal(l.points[0].day,19);});
+test('Graph labels never overlap',()=>{const y=R.spread([10,12,90,95,99],20,100);for(let i=1;i<y.length;i++)assert.ok(y[i]-y[i-1]>=20);assert.ok(y.at(-1)<=100);});
+test('Comparison is a share of the group best',()=>{const c=R.compare(['me','j'],M,E,K,G.starts_on);assert.equal(c.shapes[1][0],1);assert.ok(Math.abs(c.shapes[0][0]-1850/3100)<1e-9);assert.equal(c.shapes[0][1],0);});
+test('Text is readable on its background',()=>{const lum=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;},contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+ const shared=[['ink','bg'],['ink','card'],['ink','selected'],['ink','light'],['muted','bg'],['muted','card'],['accent','bg'],['accent','light'],['onAccent','accent'],['red','card']];
+ const check=(name,C,pairs)=>{for(const [a,b] of pairs)assert.ok(contrast(C[a],C[b])>=4.5,`${name}: ${a} on ${b} ${contrast(C[a],C[b]).toFixed(2)}`);for(const p of [C.you,...C.people])assert.ok(contrast(C.ink,p)>=4.5,p);};
+ check('podium',PODIUM,[...shared,['ink','yellow'],['onStageSoft','stage'],['onNavy','navy'],['yellow','stage'],['up','bg']]);
+ check('classic',CLASSIC,[...shared,['onDark','dark'],['onDarkSoft','dark'],['mint','dark'],['onMint','mint']]);});

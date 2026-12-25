@@ -1,4 +1,4 @@
-import {Challenge, Member, Entry, CheckIn, earned, money, daysBetween} from './challenge';
+import {Challenge, Member, Entry, CheckIn, earned, money, daysBetween, displayDate} from './challenge';
 export type CompetitionFormat='income'|'first1000'|'streams'|'business90'|'consistent'|'seed100'|'teams'|'growth';
 export type Format = {id:CompetitionFormat; title:string; detail:string; icon:string; ready:boolean};
 export const FORMATS:Format[]=[
@@ -36,7 +36,7 @@ export function standings(members:Member[],entries:Entry[],checks:CheckIn[],form
  const f=formatInfo(format);const rows=members.map(m=>{const es=entries.filter(e=>e.user_id===m.user_id);const total=es.reduce((a,e)=>a+earned(e),0);let score=total;let finish:string|null=null;let label=money(total);
  if(f.id==='streams'){score=positiveStreams(es);label=score+(score===1?' stream':' streams');}
  else if(f.id==='consistent'){score=new Set(checks.filter(c=>c.user_id===m.user_id).map(c=>c.period)).size;label=score+(score===1?' check-in':' check-ins');}
- else if(f.id==='first1000'){finish=firstGoalDate(es);score=finish?1e12-Date.parse(finish)/86400000:total;label=finish?'Reached '+finish:money(total)+' / $1,000';}
+ else if(f.id==='first1000'){finish=firstGoalDate(es);score=finish?1e12-Date.parse(finish)/86400000:total;label=finish?'Reached '+displayDate(finish):money(total)+' / $1,000';}
  else if(f.id==='business90'){score=es.filter(e=>e.category==='Business').reduce((a,e)=>a+earned(e),0);label=money(score);}
  return {...m,total,score,finish,label};}).sort((a,b)=>b.score-a.score||a.display_name.localeCompare(b.display_name));
  return rows.map(m=>({...m,rank:rows.findIndex(x=>x.score===m.score)+1}));
