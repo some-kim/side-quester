@@ -1,11 +1,11 @@
-import {Challenge, Member, Entry, CheckIn, net, money, daysBetween} from './challenge';
+import {Challenge, Member, Entry, CheckIn, earned, money, daysBetween} from './challenge';
 export type CompetitionFormat='income'|'first1000'|'streams'|'business90'|'consistent'|'seed100'|'teams'|'growth';
 export type Format = {id:CompetitionFormat; title:string; detail:string; icon:string; ready:boolean};
 export const FORMATS:Format[]=[
- {id:'income',title:'Annual money race',detail:'Earn the most net side income during the challenge.',icon:'trophy-outline',ready:true},
- {id:'first1000',title:'First to $1,000',detail:'Reach $1,000 net profit first. Same-day finishers tie.',icon:'flag-outline',ready:true},
- {id:'streams',title:'Five income streams',detail:'Count distinct categories with positive net profit.',icon:'layers-outline',ready:true},
- {id:'business90',title:'90-day business sprint',detail:'Highest net profit from Business-category entries over 90 days.',icon:'rocket-outline',ready:true},
+ {id:'income',title:'Annual money race',detail:'Earn the most side income during the challenge.',icon:'trophy-outline',ready:true},
+ {id:'first1000',title:'First to $1,000',detail:'Reach $1,000 earned first. Same-day finishers tie.',icon:'flag-outline',ready:true},
+ {id:'streams',title:'Five income streams',detail:'Count the different categories you earn from.',icon:'layers-outline',ready:true},
+ {id:'business90',title:'90-day business sprint',detail:'Most earned from Business-category entries over 90 days.',icon:'rocket-outline',ready:true},
  {id:'consistent',title:'Most consistent earner',detail:'Score by completed biweekly check-ins.',icon:'calendar-outline',ready:true},
  {id:'seed100',title:'Turn $100 into $1,000',detail:'Requires a separate starting-capital ledger and budget rules.',icon:'wallet-outline',ready:false},
  {id:'teams',title:'Team vs. team',detail:'Requires team assignment and a choice of total or per-person scoring.',icon:'people-outline',ready:false},
@@ -30,35 +30,35 @@ export const DEMO_VOTES:Vote[]=[
 ];
 export const DEMO_ALERTS:RankAlert[]=[{id:'demo-alert-1',challenge_id:'demo',message:'You’re in second place. Jordan is currently leading the money race.',date:'2027-02-26',read:false}];
 export const getQuarter=(date:string)=>date.slice(0,4)+'-Q'+(Math.floor((Number(date.slice(5,7))-1)/3)+1);
-export function positiveStreams(entries:Entry[]){const sums=new Map<string,number>();for(const e of entries)sums.set(e.category,(sums.get(e.category)??0)+net(e));return [...sums.values()].filter(v=>v>0).length}
-function firstGoalDate(es:Entry[],target=100000){const dates=[...new Set(es.map(e=>e.earned_on))].sort();let total=0;for(const d of dates){total+=es.filter(e=>e.earned_on===d).reduce((a,e)=>a+net(e),0);if(total>=target)return d;}return null;}
+export function positiveStreams(entries:Entry[]){const sums=new Map<string,number>();for(const e of entries)sums.set(e.category,(sums.get(e.category)??0)+earned(e));return [...sums.values()].filter(v=>v>0).length}
+function firstGoalDate(es:Entry[],target=100000){const dates=[...new Set(es.map(e=>e.earned_on))].sort();let total=0;for(const d of dates){total+=es.filter(e=>e.earned_on===d).reduce((a,e)=>a+earned(e),0);if(total>=target)return d;}return null;}
 export function standings(members:Member[],entries:Entry[],checks:CheckIn[],format?:string){
- const f=formatInfo(format);const rows=members.map(m=>{const es=entries.filter(e=>e.user_id===m.user_id);const total=es.reduce((a,e)=>a+net(e),0);let score=total;let finish:string|null=null;let label=money(total);
+ const f=formatInfo(format);const rows=members.map(m=>{const es=entries.filter(e=>e.user_id===m.user_id);const total=es.reduce((a,e)=>a+earned(e),0);let score=total;let finish:string|null=null;let label=money(total);
  if(f.id==='streams'){score=positiveStreams(es);label=score+(score===1?' stream':' streams');}
  else if(f.id==='consistent'){score=new Set(checks.filter(c=>c.user_id===m.user_id).map(c=>c.period)).size;label=score+(score===1?' check-in':' check-ins');}
  else if(f.id==='first1000'){finish=firstGoalDate(es);score=finish?1e12-Date.parse(finish)/86400000:total;label=finish?'Reached '+finish:money(total)+' / $1,000';}
- else if(f.id==='business90'){score=es.filter(e=>e.category==='Business').reduce((a,e)=>a+net(e),0);label=money(score);}
+ else if(f.id==='business90'){score=es.filter(e=>e.category==='Business').reduce((a,e)=>a+earned(e),0);label=money(score);}
  return {...m,total,score,finish,label};}).sort((a,b)=>b.score-a.score||a.display_name.localeCompare(b.display_name));
  return rows.map(m=>({...m,rank:rows.findIndex(x=>x.score===m.score)+1}));
 }
 export const MILESTONES=[{id:'first',name:'First dollar',target:100,icon:'flash-outline'},{id:'hundred',name:'Triple digits',target:10000,icon:'cash-outline'},{id:'thousand',name:'1K club',target:100000,icon:'medal-outline'},{id:'five',name:'5K club',target:500000,icon:'trophy-outline'},{id:'ten',name:'10K club',target:1000000,icon:'diamond-outline'}];
 export function achievements(entries:Entry[],checks:CheckIn[],user:string){
- const es=entries.filter(e=>e.user_id===user);const total=es.reduce((a,e)=>a+net(e),0);const streams=positiveStreams(es);const count=new Set(checks.filter(c=>c.user_id===user).map(c=>c.period)).size;
- return [...MILESTONES.map(m=>({...m,description:'Earn '+money(m.target)+' in net profit',progress:Math.max(0,Math.min(1,total/m.target)),unlocked:total>=m.target})),{id:'streams',name:'Diversified',icon:'layers-outline',description:'Earn from 5 profitable categories',progress:Math.min(1,streams/5),unlocked:streams>=5},{id:'check',name:'Showing up',icon:'calendar-outline',description:'Complete 4 biweekly check-ins',progress:Math.min(1,count/4),unlocked:count>=4}];
+ const es=entries.filter(e=>e.user_id===user);const total=es.reduce((a,e)=>a+earned(e),0);const streams=positiveStreams(es);const count=new Set(checks.filter(c=>c.user_id===user).map(c=>c.period)).size;
+ return [...MILESTONES.map(m=>({...m,description:'Earn '+money(m.target),progress:Math.max(0,Math.min(1,total/m.target)),unlocked:total>=m.target})),{id:'streams',name:'Diversified',icon:'layers-outline',description:'Earn from 5 categories',progress:Math.min(1,streams/5),unlocked:streams>=5},{id:'check',name:'Showing up',icon:'calendar-outline',description:'Complete 4 biweekly check-ins',progress:Math.min(1,count/4),unlocked:count>=4}];
 }
 export function cumulativeSeries(entries:Entry[],user:string,challenge:Challenge,now:string){
  const end=now<challenge.starts_on?challenge.starts_on:now>challenge.ends_on?challenge.ends_on:now;
  const actual=entries.filter(e=>e.user_id===user);
  const weeks=Math.max(1,Math.ceil((daysBetween(challenge.starts_on,end)+1)/7));
  const first=Math.max(0,weeks-12);
- return Array.from({length:weeks-first},(_,i)=>{const week=first+i;return {week:week+1,total:actual.filter(e=>Math.floor(daysBetween(challenge.starts_on,e.earned_on)/7)<=week).reduce((a,e)=>a+net(e),0)}});
+ return Array.from({length:weeks-first},(_,i)=>{const week=first+i;return {week:week+1,total:actual.filter(e=>Math.floor(daysBetween(challenge.starts_on,e.earned_on)/7)<=week).reduce((a,e)=>a+earned(e),0)}});
 }
 
 export function bestMonth(entries:Entry[],quarter:string){
  const totals=new Map<string,{user_id:string;month:string;total:number}>();
  for(const e of entries.filter(e=>getQuarter(e.earned_on)===quarter)){
   const month=e.earned_on.slice(0,7),key=e.user_id+'|'+month;
-  const old=totals.get(key);totals.set(key,{user_id:e.user_id,month,total:(old?.total??0)+net(e)});
+  const old=totals.get(key);totals.set(key,{user_id:e.user_id,month,total:(old?.total??0)+earned(e)});
  }
  const best=Math.max(0,...[...totals.values()].map(x=>x.total));
  return best>0?[...totals.values()].filter(x=>x.total===best):[];
